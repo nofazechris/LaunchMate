@@ -2,7 +2,7 @@
 
 Online stores for sellers in Nigeria, with the technical work done for them. A seller answers a few questions, adds products and shares one link. Built for the Loops House *Agents Open for Business* hackathon on Celo.
 
-**Live demo:** not deployed yet.
+**Live demo:** https://launchmate-teal.vercel.app (early access; online payment is built but no real payment has been made yet)
 
 ## What works today
 Early access.
