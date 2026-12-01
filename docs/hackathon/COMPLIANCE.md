@@ -26,7 +26,12 @@ Status words: **Not started · In progress · Implemented (untested) · Verified
 - [ ] Real website sign-in through Agent Vault, agent never sees password/card — **Implemented (untested)**: needs a stored website login
 - [ ] Real x402 payment — **Implemented (untested)**: needs a funded Agent Vault wallet
 
-## Altana / Textile FX — not implemented, not entered
+## Textile FX (main track)
+- [x] Docs read (RFQ v2, proof of funds, Celo contracts) — **Done 1 Dec**
+- [ ] Tagged Textile FX conversion used in the product flow — **Implemented (untested with money)**
+- [ ] Naira payment reaching a recipient outside the team — **Implemented (untested with money)**
+
+## Altana — not implemented, not entered
 
 ## P5 — Real user
 - [ ] Named merchant outside the team completes a real task — **Not started**

@@ -22,6 +22,13 @@
       "when": 1795549767183,
       "tag": "0002_odd_ben_parker",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796140961171,
+      "tag": "0003_colossal_spacker_dave",
+      "breakpoints": true
     }
   ]
 }

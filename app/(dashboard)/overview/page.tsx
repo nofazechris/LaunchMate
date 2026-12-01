@@ -56,7 +56,7 @@ export default async function Page() {
     { title: live.length > 0 ? `Add more products (${live.length} so far)` : "Add your products", note: "What you sell, with photos, prices and stock.", state: live.length > 0 ? "done" : "ready", href: "/products" },
     { title: "Choose your store address", note: "You have a free store link. You can ask for your own domain too.", state: hasDomainChoice ? "done" : "ready", href: "/domain" },
     { title: isOpen ? "Your store is open" : "Open your store", note: isOpen ? "Share your store link with customers." : "Share one link and start selling.", state: isOpen ? "done" : published.length > 0 ? "ready" : "soon", href: "/store" },
-    { title: "Take payments in the store", note: "Customers pay into your own account. Coming soon. Until then, customers send order requests and you arrange payment.", state: "soon" },
+    { title: "Take payments in the store", note: business.payoutAddress ? "Customers can pay in digital naira, straight to your wallet. Bank and card payments are coming." : "Add your wallet so customers can pay in digital naira. Bank and card payments are coming.", state: business.payoutAddress ? "done" : business.currency === "NGN" ? "ready" : "soon", href: "/store" },
   ];
   const chip = { done: ["Done", "#E9F4EE", "#1F6B43"], ready: ["Ready", "#EAF2F8", "#2F6A92"], soon: ["Soon", "#F3F5F2", "#78817B"] } as const;
 

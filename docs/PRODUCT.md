@@ -20,7 +20,9 @@
 The hackathon requirements are met in the machinery and shown in the demo video and docs, not in the seller interface.
 
 ## What is real today
-Account, setup in a few questions, products with photos and stock, "needs your attention" from real data, a public store customers can browse, a cart and order requests with a seller Orders page (WhatsApp, fulfil updates stock), open/close control, and a store-address page that saves the domain the seller wants.
+Account, setup in a few questions, products with photos and stock, "needs your attention" from real data, a public store in a choice of three templates with a pre-share check, a cart and orders with a seller Orders page (WhatsApp, fulfil updates stock), open/close control, and a store-address page that saves the domain the seller wants.
+
+Built but unproven: payment in digital naira to the seller's own wallet (never tried with real money), and the AI store assistant (needs a provider key). Online payment is the one place a seller meets the word *wallet*, with step-by-step help.
 
 ## What is not built yet (do not imply otherwise)
-Card payments in the store (orders are requests: nobody is charged), customers list, finances, a subdomain per store, automatic domain purchase and setup, email/WhatsApp alerts. See docs/ROADMAP.md.
+Card and bank payments, cashing digital naira out to a bank, customers list, finances, a subdomain per store, automatic domain purchase and setup, email/WhatsApp alerts. See docs/ROADMAP.md.

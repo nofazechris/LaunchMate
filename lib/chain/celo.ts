@@ -1,5 +1,5 @@
 import { withAttribution } from "@celo/attribution-tags";
-import { createPublicClient, createWalletClient, http, type Account, type Transport } from "viem";
+import { createPublicClient, createWalletClient, http, type Account, type Address, type Transport } from "viem";
 import { celo } from "viem/chains";
 
 /**
@@ -32,7 +32,8 @@ export function celoPublicClient(rpcUrl = process.env.CELO_RPC_URL) {
  * carries the attribution suffix, so individual call sites cannot forget it. Do not construct
  * wallet clients anywhere else.
  */
-export function celoWalletClient(opts: { account: Account; transport?: Transport; code?: string }) {
+export function celoWalletClient(opts: { account: Account | Address; transport?: Transport; code?: string }) {
+  // In the browser the account is the connected wallet's address and the transport is that wallet.
   const code = opts.code ?? getAttributionCode();
   return createWalletClient({
     account: opts.account,

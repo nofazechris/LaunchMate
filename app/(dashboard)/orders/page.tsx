@@ -1,10 +1,11 @@
 import { desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { orderItems, orders } from "@/db/schema";
+import { orderItems, orderPayments, orders } from "@/db/schema";
 import OrderCard, { type OrderView } from "@/components/OrderCard";
 import { css } from "@/lib/css";
 import { requireSession } from "@/lib/session";
 import { getBusinessForUser } from "@/server/business";
+import { findPayment } from "@/server/payments";
 
 export const metadata = { title: "Orders · Launchmate" };
 
@@ -14,9 +15,20 @@ export default async function Page() {
   const rows = await db.select().from(orders).where(eq(orders.businessId, business.id)).orderBy(desc(orders.createdAt)).limit(100);
   const items = rows.length ? await db.select().from(orderItems).where(inArray(orderItems.orderId, rows.map((r) => r.id))) : [];
 
+  let payments = rows.length ? await db.select().from(orderPayments).where(inArray(orderPayments.orderId, rows.map((r) => r.id))) : [];
+  // Look on Celo for payments customers started but whose confirmation never reached us.
+  const waiting = payments.filter((p) => p.status === "awaiting").sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).slice(0, 3);
+  const checked = await Promise.all(waiting.map(findPayment));
+  payments = payments.map((p) => checked.find((c) => c.id === p.id) ?? p);
+  const paymentFor = (orderId: string) => {
+    const p = payments.find((x) => x.orderId === orderId);
+    return p ? { paid: p.status === "paid", txHash: p.txHash, fromDollars: !!p.conversionTxHash } : null;
+  };
+
   const views: OrderView[] = rows.map((o) => ({
     id: o.id, code: o.code, status: o.status, customerName: o.customerName, customerPhone: o.customerPhone,
     deliveryAddress: o.deliveryAddress, note: o.note, totalMinor: o.totalMinor, currency: o.currency, createdAt: o.createdAt.toISOString(),
+    payment: paymentFor(o.id),
     items: items.filter((i) => i.orderId === o.id).map((i) => ({ name: i.name, quantity: i.quantity, unitPriceMinor: i.unitPriceMinor })),
   }));
   const fresh = views.filter((v) => v.status === "new").length;

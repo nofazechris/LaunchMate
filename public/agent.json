@@ -1,7 +1,7 @@
 {
   "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
   "name": "Launchmate",
-  "description": "Launchmate helps small sellers in Nigeria open and run an online store: products, stock, a public storefront and order requests. In development: signing in to a seller's accounts through Agent Vault without seeing the password, and x402 payments within a limit the owner sets.",
+  "description": "Launchmate helps small sellers in Nigeria open and run an online store: products, stock, a public storefront and order requests. Takes payment to the seller's own wallet in digital naira (cNGN) on Celo, including USD₮ converted through Textile FX (built, awaiting its first real payment).",
   "services": [
     {
       "name": "web",

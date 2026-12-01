@@ -9,6 +9,8 @@
 | `DATABASE_URL` | **Required.** Sign-up, dashboard, stores | The Neon **pooled** connection string (same one as in `.env.local`) |
 | `BETTER_AUTH_SECRET` | **Required.** Sign-in | A new long random string, not your local one |
 | `BETTER_AUTH_URL` | **Required.** Sign-in | The site's address, e.g. `https://your-project.vercel.app` (set it after the first deploy, then redeploy) |
+| `ATTRIBUTION_CODE` | **Required for online payment.** | `celo_b02f2c0e5298` (public). Without it the payment buttons stay hidden |
+| `AI_PROVIDER`, `AI_MODEL`, `AI_BASE_URL`, `AI_API_KEY` | Store assistant | Optional. `AI_PROVIDER=openai-compatible` and your provider's values. Without them the assistant shows as off |
 | `DEMO_ADMIN_TOKEN` | `/admin/agent-vault` | New random string, 16+ characters. Without it the page's actions stay disabled |
 | `SELF_AGENT_PAY_API_KEY` | Agent Vault | From Agent Vault → API keys |
 | `SELF_AGENT_PAY_PROXY_URL` | Agent Vault | `wss://proxy.agentvault.io/v1` |
@@ -17,10 +19,12 @@
 
 **Do NOT add `AGENT_PRIVATE_KEY` to Vercel.** The website never signs transactions; the ERC-8004 registration runs from your computer (`npm run erc8004:register`). Keeping the key off the host removes the biggest risk.
 
+`CELO_RPC_URL` is optional (default: the public Celo node).
+
 `DATABASE_URL_UNPOOLED` is only used to run migrations from your computer. The migrations are already applied to your database.
 
 3. Deploy. The address Vercel gives you is the **demo URL**. Add it to the README ("Live demo"), to the GitHub repository's website field and to the hackathon entry.
-4. Check it: create an account, add a product with a photo, open the store, and send an order request from a signed-out window.
+4. Check it: create an account, add a product with a photo, open the store, add a wallet on the Store page, and place an order from a signed-out window. The order page should offer online payment.
 
 The live site and your computer share one database if you use the same `DATABASE_URL`.
 

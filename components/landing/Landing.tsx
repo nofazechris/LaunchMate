@@ -35,7 +35,7 @@ const CAPS: [string, string, Status][] = [
   ["Set up for you", "Answer a few questions and your business profile is created. Change anything, any time.", "Available"],
   ["Your products, your photos", "Add what you sell with prices, stock and photos. Every stock change is recorded, so you never lose count.", "Available"],
   ["Keeps an eye on things", "Spots low stock, missing prices and missing photos, and tells you what needs your attention.", "Available"],
-  ["A store you can share", "A mobile-first storefront at one link. Customers browse, fill a cart and send you an order request.", "Available"],
+  ["A store you can share", "Pick one of three designs, add your headline and WhatsApp number, and share one link. A check shows what to fix first.", "Available"],
   ["Your own domain", "An address like yourbrand.com.ng, if you want one. We handle the setup.", "In progress"],
   ["Payments that go to you", "Customers pay into your own account. An order counts as paid only when the payment provider confirms it.", "In progress"],
 ];

@@ -3,10 +3,13 @@ import { headers } from "next/headers";
 import { and, count, eq, isNotNull } from "drizzle-orm";
 import { db } from "@/db";
 import { products } from "@/db/schema";
+import PayoutForm from "@/components/PayoutForm";
+import WalletHelp from "@/components/WalletHelp";
 import StoreToggle from "@/components/StoreToggle";
 import { css } from "@/lib/css";
 import { requireSession } from "@/lib/session";
 import { getBusinessForUser } from "@/server/business";
+import { paymentsReady } from "@/server/payments";
 
 export const metadata = { title: "Your store · Launchmate" };
 
@@ -18,6 +21,7 @@ export default async function Page() {
   const [{ n }] = await db.select({ n: count() }).from(products)
     .where(and(eq(products.businessId, business.id), eq(products.status, "published"), isNotNull(products.priceMinor)));
   const open = business.status === "live";
+  const online = paymentsReady(business);
 
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
@@ -38,12 +42,18 @@ export default async function Page() {
         </div>
         <span style={css("font-size:14px;color:#5E6862;line-height:1.5")}>
           {open
-            ? `Customers can see your ${n} published ${n === 1 ? "product" : "products"} and send you order requests.`
+            ? `Customers can see your ${n} published ${n === 1 ? "product" : "products"} and send you orders.`
             : n > 0
               ? `You have ${n} published ${n === 1 ? "product" : "products"} ready. Customers can't see them until you open your store.`
               : "Add and publish a product, then open your store."}
         </span>
         <StoreToggle open={open} canOpen={n > 0} />
+      </div>
+
+      <div style={css(card)}>
+        <span style={css("font-size:15px;font-weight:600")}>Store design</span>
+        <span style={css("font-size:14px;color:#5E6862;line-height:1.55")}>Pick a template and colour, add your headline and WhatsApp number, and check your store before you share it.</span>
+        <Link href="/store/design" className="hv-green" style={css("align-self:flex-start;background:#26734D;color:#FFFFFF;font-size:14px;font-weight:500;padding:11px 18px;border-radius:10px")}>Design my store</Link>
       </div>
 
       <div style={css(card)}>
@@ -56,9 +66,22 @@ export default async function Page() {
         {!open && <span style={css("font-size:13px;color:#78817B;line-height:1.5")}>Only you can see the preview while your store is closed.</span>}
       </div>
 
+      {business.currency === "NGN" && (
+        <div style={css(card)}>
+          <div style={css("display:flex;justify-content:space-between;align-items:center;gap:8px")}>
+            <span style={css("font-size:15px;font-weight:600")}>Get paid in digital naira</span>
+            <span style={{ fontSize: 12, padding: "3px 9px", borderRadius: 999, fontWeight: 500, background: online ? "#E9F4EE" : "#F3F5F2", color: online ? "#1F6B43" : "#5E6862" }}>{online ? "On" : "Off"}</span>
+          </div>
+          <span style={css("font-size:14px;color:#5E6862;line-height:1.55")}>Customers can pay for an order with digital naira (cNGN) on the Celo network, or with digital dollars that are changed to naira on the way. The money goes straight to your wallet. Launchmate never holds it.</span>
+          <PayoutForm address={business.payoutAddress} />
+          {!business.payoutAddress && <WalletHelp />}
+          <span style={css("font-size:13px;color:#78817B;line-height:1.5")}>Use a wallet that you control and that works on Celo. An exchange deposit address may not credit cNGN. Bank and card payments aren&apos;t available yet.</span>
+        </div>
+      )}
+
       <div style={css(card)}>
-        <span style={css("font-size:15px;font-weight:600")}>How orders work for now</span>
-        <span style={css("font-size:14px;color:#5E6862;line-height:1.55")}>A customer picks products and sends you an order request with their name, phone and address. <b>Nobody is charged.</b> You contact them (there&apos;s a WhatsApp button), agree payment and delivery, then mark the order fulfilled and your stock updates. Payments inside the store are coming.</span>
+        <span style={css("font-size:15px;font-weight:600")}>How orders work</span>
+        <span style={css("font-size:14px;color:#5E6862;line-height:1.55")}>A customer picks products and sends you an order with their name, phone and address. {online ? <>They can pay online straight away, and the order shows <b>Paid</b> only once Celo confirms the money reached your wallet. If they don&apos;t, you agree payment with them yourself.</> : <><b>Nobody is charged.</b> You contact them (there&apos;s a WhatsApp button) and agree payment.</>} After delivery, mark the order fulfilled and your stock updates.</span>
         <Link href="/orders" style={css("font-size:14px;color:#185C3B;font-weight:500")}>Go to Orders →</Link>
       </div>
     </div>

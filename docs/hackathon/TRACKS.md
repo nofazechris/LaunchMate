@@ -1,13 +1,13 @@
 # Track selection
 
-A project can win at most two tracks. **Launchmate is entering one: Agent Vault.** The other three are not claimed. Nothing is verified on mainnet yet.
+One project may enter all four tracks and win in up to two (event page, re-read 1 Dec 2026). **Launchmate's main track is Stablecoin Corridors (Textile FX)**, because sellers are paid in naira. Agent Vault is secondary and is claimed only if its requirements are met. Nothing is verified on mainnet yet.
 
 | Track | Decision | Why |
 |---|---|---|
 | Self Agent ID — Verified Agent Payments | **Blocked** | Needs a chip passport; owner cannot obtain one before 7 Dec. Gate code kept; track not claimed unless organizers say otherwise |
-| Agent Vault — Online & Onchain Checkouts | **Primary (switched 24 Nov)** | Website sign-in without seeing the password + a real x402 payment; no Self registration needed (**confirmed by admins 24 Nov 2026**: Self field is only required for the Self track) |
+| Agent Vault — Online & Onchain Checkouts | Secondary | Website sign-in without seeing the password + a real x402 payment; no Self registration needed (**confirmed by admins 24 Nov 2026**: Self field is only required for the Self track) |
 | Altana Agent Wallets | Not implemented, not entered | Needs a real onchain session-key; do not simulate caps in app code |
-| Stablecoin Corridors (Textile FX) | Not implemented, not entered | Needs a tagged mainnet cNGN conversion paid to an outside recipient |
+| Stablecoin Corridors (Textile FX) | **Primary (chosen 1 Dec)** | Built; needs a real tagged cNGN conversion and a naira payment to an outside seller. See TEXTILE_FX.md |
 
 Judging (published): Self Agent ID and Agent Vault — integration quality 30%, innovation/value 30%, named user + real job 25%, real use 15%.
 

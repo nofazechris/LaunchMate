@@ -29,7 +29,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string;
         <div style={css("display:flex;flex-direction:column;gap:18px")}>
           <div style={css("display:flex;flex-direction:column;gap:8px")}>
             {product.category && <span style={css("font-size:13px;color:#78817B")}>{product.category}</span>}
-            <h1 style={css("margin:0;font-size:clamp(26px,3.4vw,38px);line-height:1.1;letter-spacing:-.025em;font-weight:600")}>{product.name}</h1>
+            <h1 style={css("margin:0;font-family:var(--st-head);font-size:clamp(26px,3.4vw,38px);line-height:1.1;letter-spacing:-.025em;font-weight:600")}>{product.name}</h1>
             <span style={css("font-family:var(--font-mono);font-size:22px")}>{formatMinor(product.priceMinor, product.currency)}</span>
           </div>
           {few && <span style={css("font-size:13px;color:#8A5E1C;background:#FBF3E6;padding:6px 12px;border-radius:999px;align-self:flex-start")}>Only {product.quantityOnHand} left</span>}

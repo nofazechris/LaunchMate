@@ -11,6 +11,7 @@ export interface OrderView {
   customerName: string; customerPhone: string; deliveryAddress: string; note: string | null;
   totalMinor: number; currency: string; createdAt: string;
   items: { name: string; quantity: number; unitPriceMinor: number }[];
+  payment: { paid: boolean; txHash: string | null; fromDollars: boolean } | null;
 }
 
 const CHIP: Record<string, [string, string, string]> = {
@@ -29,7 +30,7 @@ export default function OrderCard({ o, storeName }: { o: OrderView; storeName: s
 
   async function move(status: "contacted" | "fulfilled" | "cancelled") {
     if (status === "fulfilled" && !window.confirm("Mark as fulfilled? This takes the items out of your stock.")) return;
-    if (status === "cancelled" && !window.confirm("Cancel this order request?")) return;
+    if (status === "cancelled" && !window.confirm(o.payment?.paid ? "This order is already paid. Cancelling does NOT refund the customer: you must send their money back yourself. Cancel anyway?" : "Cancel this order request?")) return;
     setBusy(true);
     setErr(null);
     const res = await fetch(`/api/orders/${o.id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ status }) });
@@ -49,6 +50,14 @@ export default function OrderCard({ o, storeName }: { o: OrderView; storeName: s
         </span>
         <span style={css("font-size:12px;color:#78817B")}>{new Date(o.createdAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
       </div>
+      {o.payment?.paid ? (
+        <div style={css("display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;font-size:14px;padding:10px 14px;border-radius:10px;background:#E9F4EE;color:#1F6B43")}>
+          <span><b>Paid {formatMinor(o.totalMinor, o.currency)}</b> in digital naira to your wallet{o.payment.fromDollars ? " (customer paid in dollars)" : ""}. Confirmed on Celo.</span>
+          {o.payment.txHash && <a href={`https://celoscan.io/tx/${o.payment.txHash}`} target="_blank" rel="noopener noreferrer" style={css("color:#1F6B43;font-weight:500")}>View ↗</a>}
+        </div>
+      ) : o.payment && open ? (
+        <div style={css("font-size:13px;padding:9px 12px;border-radius:10px;background:#FBF3E6;color:#8A5E1C")}>The customer started an online payment. Nothing has been received yet.</div>
+      ) : null}
       <div style={css("display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;font-size:14px")}>
         <div style={css("display:flex;flex-direction:column;gap:3px")}>
           <span style={css("font-size:12px;color:#78817B")}>Customer</span>

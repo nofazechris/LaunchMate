@@ -13,6 +13,7 @@ export function openAiCompatible(opts: { id: string; baseUrl: string; apiKey: st
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${opts.apiKey}` },
       body: JSON.stringify({ model: opts.model, messages, ...(json ? { response_format: { type: "json_object" } } : {}) }),
+      signal: AbortSignal.timeout(60_000),
     });
     if (!res.ok) throw new Error(`AI provider ${opts.id} responded ${res.status}`);
     const body = (await res.json()) as {
@@ -31,8 +32,10 @@ export function openAiCompatible(opts: { id: string; baseUrl: string; apiKey: st
     generateResponse: (messages) => call(messages, false),
     async generateStructuredOutput<T>(messages: ChatMessage[], schema: z.ZodType<T>) {
       const { text, usage } = await call(messages, true);
+      // Some providers wrap JSON in a code fence even when asked not to.
+      const body = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
       // Never trust model output: it must pass the schema or the call fails.
-      return { data: schema.parse(JSON.parse(text)), usage };
+      return { data: schema.parse(JSON.parse(body)), usage };
     },
   };
 }

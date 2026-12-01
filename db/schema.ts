@@ -35,6 +35,8 @@ export const businesses = pgTable("businesses", {
   description: text("description"),
   country: text("country").notNull().default("NG"),
   currency: text("currency").notNull().default("NGN"),
+  /** Celo address the seller's digital naira (cNGN) is sent to. Launchmate never holds the money. */
+  payoutAddress: text("payout_address"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 }, (t) => [uniqueIndex("businesses_slug_uq").on(t.slug)]);
@@ -252,6 +254,44 @@ export const orderItems = pgTable("order_items", {
   unitPriceMinor: money("unit_price_minor").notNull(),
   quantity: integer("quantity").notNull(),
 }, (t) => [index("order_items_order_idx").on(t.orderId)]);
+
+/* ───────────── onchain payments (digital naira on Celo) ───────────── */
+
+/**
+ * One per order, created when a shopper starts paying. An order is "paid" only when the server
+ * has read a matching, successful transfer from Celo itself; nothing the browser says counts.
+ */
+export const orderPayments = pgTable("order_payments", {
+  id: id(),
+  orderId: uuid("order_id").notNull().references(() => orders.id, { onDelete: "cascade" }),
+  businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+  /** 32 hex characters carried in the transfer's calldata, so a transaction can only pay THIS order. */
+  reference: text("reference").notNull(),
+  /** cNGN in its smallest unit (6 decimals), as a decimal string. */
+  amountUnits: text("amount_units").notNull(),
+  /** Seller addresses this order has been offered. The latest is last. */
+  payoutAddresses: jsonb("payout_addresses").$type<string[]>().notNull(),
+  status: text("status").notNull().default("awaiting"), // awaiting | paid
+  txHash: text("tx_hash"),
+  payerAddress: text("payer_address"),
+  paidAt: timestamp("paid_at", { withTimezone: true }),
+  tagged: boolean("tagged").notNull().default(false),
+  /** Block range bookkeeping for finding a payment whose hash the browser never reported. */
+  scannedBlock: bigint("scanned_block", { mode: "number" }).notNull(),
+  checkedAt: timestamp("checked_at", { withTimezone: true }),
+  /** Latest Textile FX quote (USD₮ → cNGN) offered for this order, and the conversion once confirmed. */
+  quoteRfqId: text("quote_rfq_id"),
+  quoteTaker: text("quote_taker"),
+  conversionTxHash: text("conversion_tx_hash"),
+  conversionTagged: boolean("conversion_tagged").notNull().default(false),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [
+  uniqueIndex("order_payments_order_uq").on(t.orderId),
+  uniqueIndex("order_payments_tx_uq").on(t.txHash),
+  uniqueIndex("order_payments_conversion_uq").on(t.conversionTxHash),
+  index("order_payments_biz_idx").on(t.businessId, t.status),
+]);
 
 /* ───────────── security & hackathon evidence ───────────── */
 

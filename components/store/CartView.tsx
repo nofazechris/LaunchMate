@@ -82,7 +82,7 @@ export default function CartView({ slug, storeName }: { slug: string; storeName:
     return (
       <div style={css("display:flex;flex-direction:column;gap:14px;align-items:flex-start")}>
         <p style={css("margin:0;font-size:16px;color:#5E6862")}>Your cart is empty.</p>
-        <Link href={`/s/${slug}`} style={css("background:#202723;color:#FFFFFF;padding:12px 18px;border-radius:11px;font-size:14px;font-weight:500")}>Keep shopping</Link>
+        <Link href={`/s/${slug}`} style={css("background:var(--st-accent,#202723);color:#FFFFFF;padding:12px 18px;border-radius:var(--st-radius,11px);font-size:14px;font-weight:500")}>Keep shopping</Link>
       </div>
     );
   }
@@ -127,7 +127,7 @@ export default function CartView({ slug, storeName }: { slug: string; storeName:
         <label style={css(label)}>Delivery address<textarea value={address} onChange={(e) => setAddress(e.target.value)} rows={3} autoComplete="street-address" required className="fx-input" style={{ ...css(input), resize: "vertical" }} /></label>
         <label style={css(label)}>Note for the seller <span style={css("font-weight:400;color:#78817B;font-size:12px")}>Optional: size, colour, anything else</span><textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className="fx-input" style={{ ...css(input), resize: "vertical" }} /></label>
         {error && <div role="alert" style={css("font-size:13px;padding:10px 12px;border-radius:10px;background:#FCEEEE;color:#8E2F2F")}>{error}</div>}
-        <button type="submit" disabled={busy || blocked} className="press" style={{ ...css("height:48px;border:none;border-radius:12px;background:#202723;color:#FFFFFF;font-size:15px;font-weight:500;cursor:pointer"), opacity: busy || blocked ? 0.6 : 1 }}>{busy ? "Sending…" : "Send order request"}</button>
+        <button type="submit" disabled={busy || blocked} className="press" style={{ ...css("height:48px;border:none;border-radius:var(--st-radius,12px);background:var(--st-accent,#202723);color:#FFFFFF;font-size:15px;font-weight:500;cursor:pointer"), opacity: busy || blocked ? 0.6 : 1 }}>{busy ? "Sending…" : "Send order request"}</button>
       </form>
     </div>
   );
