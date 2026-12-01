@@ -115,7 +115,7 @@ export default function Onboarding({ userId, userName }: { userId: string; userN
       });
       if (!res.ok && res.status !== 409) throw new Error((await res.json().catch(() => ({}))).error ?? "We couldn't save your business. Please try again.");
       localStorage.removeItem(storeKey);
-      router.push("/overview");
+      router.push("/setup");
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "We couldn't save your business. Please try again.");

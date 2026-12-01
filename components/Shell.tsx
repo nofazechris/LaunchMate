@@ -8,6 +8,10 @@ import { NAV } from "@/lib/data";
 import { authClient } from "@/lib/auth-client";
 import { LogoMark } from "@/components/Logo";
 
+const Lock = () => (
+  <svg aria-hidden width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+);
+
 const STATUS: Record<string, [string, string]> = {
   draft: ["Draft", "#C58B34"],
   building: ["Building", "#C58B34"],
@@ -15,14 +19,16 @@ const STATUS: Record<string, [string, string]> = {
   suspended: ["Suspended", "#D94B4B"],
 };
 
-export default function Shell({ children, userName, business }: { children: ReactNode; userName: string; business: { name: string; status: string } }) {
+export default function Shell({ children, userName, business, locked }: { children: ReactNode; userName: string; business: { name: string; status: string }; locked: string[] }) {
   const pathname = usePathname();
   const router = useRouter();
   const page = pathname.split("/")[1] ?? "";
   const initials = userName.trim().split(/\s+/).map((p) => p[0]).slice(0, 2).join("").toUpperCase() || "?";
   const bizInitials = business.name.trim().split(/\s+/).map((p) => p[0]).slice(0, 2).join("").toUpperCase() || "?";
   const [statusLabel, statusColor] = STATUS[business.status] ?? STATUS.draft;
-  const title = NAV.find((n) => n.id === page)?.label ?? "";
+  const pending = locked.length > 0;
+  const nav = pending ? [{ id: "setup", label: "Setup" }, ...NAV] : NAV;
+  const title = nav.find((n) => n.id === page)?.label ?? (page === "setup" ? "Setup" : "");
 
   async function signOut() {
     await authClient.signOut();
@@ -33,7 +39,7 @@ export default function Shell({ children, userName, business }: { children: Reac
   return (
     <div style={css("display:flex;min-height:100vh;background:#F8FAF8")}>
       <aside className="app-side" style={css("width:236px;flex-shrink:0;background:#FFFFFF;border-right:1px solid #E8ECE8;display:flex;flex-direction:column;padding:16px 12px;gap:18px;position:sticky;top:0;height:100vh")}>
-        <Link href="/overview" style={css("display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;padding:6px 8px;color:#202723")}>
+        <Link href={pending ? "/setup" : "/overview"} style={css("display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;padding:6px 8px;color:#202723")}>
           <LogoMark />Launchmate
         </Link>
         <div style={css("border:1px solid #E8ECE8;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center")}>
@@ -46,8 +52,15 @@ export default function Shell({ children, userName, business }: { children: Reac
           </span>
         </div>
         <nav style={css("display:flex;flex-direction:column;gap:2px")}>
-          {NAV.map((n) => {
+          {nav.map((n) => {
             const active = page === n.id;
+            if (locked.includes(n.id)) {
+              return (
+                <span key={n.id} aria-disabled="true" title="Finish setup first" style={css("display:flex;align-items:center;justify-content:space-between;padding:9px 10px;border-radius:10px;font-size:14px;color:#A3ABA5;cursor:not-allowed")}>
+                  {n.label}<Lock />
+                </span>
+              );
+            }
             return (
               <div key={n.id} style={css("display:flex;flex-direction:column")}>
                 {n.divider && <span style={css("height:1px;background:#E8ECE8;margin:8px 4px")} />}
@@ -82,7 +95,7 @@ export default function Shell({ children, userName, business }: { children: Reac
         {children}
       </main>
       <nav className="tabbar" aria-label="Main">
-        {NAV.map((n) => {
+        {nav.filter((n) => !locked.includes(n.id)).map((n) => {
           const active = page === n.id;
           return <Link key={n.id} href={`/${n.id}`} aria-current={active ? "page" : undefined} style={{ background: active ? "#EEF6F0" : "transparent", color: active ? "#185C3B" : "#4C5550", fontWeight: active ? 600 : 400 }}>{n.label}</Link>;
         })}

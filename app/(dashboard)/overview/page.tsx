@@ -1,19 +1,20 @@
 import Link from "next/link";
 import { and, count, eq, ne } from "drizzle-orm";
 import { db } from "@/db";
-import { agentMemory, orders, productAssets, products } from "@/db/schema";
+import { orders, productAssets, products } from "@/db/schema";
 import { IsoBoxes, IsoScene } from "@/components/Iso";
 import { boxes } from "@/lib/data";
 import { css } from "@/lib/css";
 import { requireSession } from "@/lib/session";
 import { getBusinessForUser } from "@/server/business";
+import { paymentTag } from "@/server/payments";
+import { requireSetup } from "@/server/setup";
 
 export const metadata = { title: "Overview · Launchmate" };
 
 const card = "background:#FFFFFF;border:1px solid #E8ECE8;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px";
 
 type Alert = { tone: "warn" | "info"; title: string; detail: string; href: string; cta: string };
-type Step = { title: string; note: string; state: "done" | "ready" | "soon"; href?: string };
 
 const names = (list: string[]) => (list.length <= 3 ? list.join(", ") : `${list.slice(0, 3).join(", ")} and ${list.length - 3} more`);
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -21,14 +22,12 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 export default async function Page() {
   const { user } = await requireSession();
   const business = (await getBusinessForUser(user.id))!; // the dashboard layout guarantees one
+  await requireSetup(business);
 
   const live = await db.select().from(products).where(and(eq(products.businessId, business.id), ne(products.status, "archived")));
   const withPhoto = new Set(
     (await db.selectDistinct({ id: productAssets.productId }).from(productAssets).where(eq(productAssets.businessId, business.id))).map((r) => r.id),
   );
-  const [domainMem] = await db.select({ value: agentMemory.value }).from(agentMemory)
-    .where(and(eq(agentMemory.businessId, business.id), eq(agentMemory.key, "preferred_domain"))).limit(1);
-  const hasDomainChoice = !!(domainMem?.value as { domain?: string } | undefined)?.domain;
 
   const [{ fresh }] = await db.select({ fresh: count() }).from(orders).where(and(eq(orders.businessId, business.id), eq(orders.status, "new")));
   const isOpen = business.status === "live";
@@ -49,16 +48,9 @@ export default async function Page() {
   if (low.length) alerts.push({ tone: "warn", title: `${plural(low.length, "product is", "products are")} running low`, detail: names(low.map((p) => `${p.name} (${p.quantityOnHand} left)`)), href: "/products", cta: "Review" });
   if (noPrice.length) alerts.push({ tone: "warn", title: `${plural(noPrice.length, "product has", "products have")} no price`, detail: `${names(noPrice.map((p) => p.name))}. Customers can't buy without a price.`, href: "/products", cta: "Add prices" });
   if (noPhoto.length) alerts.push({ tone: "info", title: `${plural(noPhoto.length, "product has", "products have")} no photo`, detail: `${names(noPhoto.map((p) => p.name))}. Clear photos help customers trust what they buy.`, href: "/products", cta: "Add photos" });
-  if (!hasDomainChoice) alerts.push({ tone: "info", title: "Choose your store address", detail: "Pick the web address you want customers to type.", href: "/domain", cta: "Choose" });
+  if (!isOpen && published.length === 0) alerts.push({ tone: "warn", title: "Your store is closed", detail: "Publish a product with a price, then open your store.", href: "/products", cta: "Products" });
+  if (!business.payoutAddress && business.currency === "NGN" && paymentTag()) alerts.push({ tone: "info", title: "Online payment is off", detail: "Add your wallet so customers can pay in digital naira.", href: "/store", cta: "Turn on" });
 
-  const steps: Step[] = [
-    { title: "Your business is set up", note: "Your details are saved and you can change them any time.", state: "done" },
-    { title: live.length > 0 ? `Add more products (${live.length} so far)` : "Add your products", note: "What you sell, with photos, prices and stock.", state: live.length > 0 ? "done" : "ready", href: "/products" },
-    { title: "Choose your store address", note: "You have a free store link. You can ask for your own domain too.", state: hasDomainChoice ? "done" : "ready", href: "/domain" },
-    { title: isOpen ? "Your store is open" : "Open your store", note: isOpen ? "Share your store link with customers." : "Share one link and start selling.", state: isOpen ? "done" : published.length > 0 ? "ready" : "soon", href: "/store" },
-    { title: "Take payments in the store", note: business.payoutAddress ? "Customers can pay in digital naira, straight to your wallet. Bank and card payments are coming." : "Add your wallet so customers can pay in digital naira. Bank and card payments are coming.", state: business.payoutAddress ? "done" : business.currency === "NGN" ? "ready" : "soon", href: "/store" },
-  ];
-  const chip = { done: ["Done", "#E9F4EE", "#1F6B43"], ready: ["Ready", "#EAF2F8", "#2F6A92"], soon: ["Soon", "#F3F5F2", "#78817B"] } as const;
 
   const first = user.name.trim().split(/\s+/)[0];
   const scene = boxes(live.length > 0 ? 3 : 1, null);
@@ -74,7 +66,7 @@ export default async function Page() {
         <div style={css(card)}>
           <div style={css("display:flex;justify-content:space-between;align-items:center;gap:8px")}>
             <span style={css("font-size:17px;font-weight:600")}>{business.name}</span>
-            <span style={css("font-size:12px;padding:3px 9px;border-radius:999px;background:#FBF3E6;color:#8A5E1C;font-weight:500")}>{isOpen ? "Open" : "Not open yet"}</span>
+            <span style={{ fontSize: 12, padding: "3px 9px", borderRadius: 999, fontWeight: 500, background: isOpen ? "#E9F4EE" : "#FBF3E6", color: isOpen ? "#1F6B43" : "#8A5E1C" }}>{isOpen ? "Open" : "Closed"}</span>
           </div>
           <div style={css("display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;font-size:13px")}>
             <div style={css("display:flex;flex-direction:column;gap:2px")}><span style={css("color:#78817B")}>Category</span><span>{business.category || "Not set"}</span></div>
@@ -117,25 +109,6 @@ export default async function Page() {
             </div>
           ))
         )}
-      </div>
-
-      <div style={css(card)}>
-        <span style={css("font-size:15px;font-weight:600")}>Getting to your first sale</span>
-        {steps.map((s) => {
-          const [label, bg, fg] = chip[s.state];
-          const body = (
-            <>
-              <span style={{ width: 20, height: 20, borderRadius: "50%", flexShrink: 0, display: "grid", placeItems: "center", fontSize: 11, color: "#FFFFFF", background: s.state === "done" ? "#26734D" : "#FFFFFF", border: `1.5px solid ${s.state === "done" ? "#26734D" : "#D5DBD6"}` }}>{s.state === "done" ? "✓" : ""}</span>
-              <span style={css("flex:1;display:flex;flex-direction:column;gap:2px")}>
-                <span style={css("font-size:15px;color:#202723")}>{s.title}</span>
-                <span style={css("font-size:13px;color:#78817B;line-height:1.45")}>{s.note}</span>
-              </span>
-              <span style={{ fontSize: 12, padding: "3px 9px", borderRadius: 999, background: bg, color: fg, whiteSpace: "nowrap" }}>{label}</span>
-            </>
-          );
-          const row = css("display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid #F0F2F0");
-          return s.href ? <Link key={s.title} href={s.href} style={row}>{body}</Link> : <div key={s.title} style={row}>{body}</div>;
-        })}
       </div>
     </div>
   );

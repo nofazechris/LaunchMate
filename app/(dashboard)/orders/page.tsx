@@ -6,12 +6,15 @@ import { css } from "@/lib/css";
 import { requireSession } from "@/lib/session";
 import { getBusinessForUser } from "@/server/business";
 import { findPayment } from "@/server/payments";
+import { getSetup } from "@/server/setup";
+import { redirect } from "next/navigation";
 
 export const metadata = { title: "Orders · Launchmate" };
 
 export default async function Page() {
   const { user } = await requireSession();
   const business = (await getBusinessForUser(user.id))!;
+  if (!(await getSetup(business)).ordersOpen) redirect("/setup");
   const rows = await db.select().from(orders).where(eq(orders.businessId, business.id)).orderBy(desc(orders.createdAt)).limit(100);
   const items = rows.length ? await db.select().from(orderItems).where(inArray(orderItems.orderId, rows.map((r) => r.id))) : [];
 

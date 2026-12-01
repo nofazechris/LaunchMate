@@ -19,7 +19,8 @@
     "e2e:cleanup": "node --env-file=.env.local scripts/e2e/cleanup-test-data.mjs",
     "test:offline": "node --import tsx --import ./tests/helpers/block-network.mjs --test tests/*.test.ts",
     "test:live": "node --import tsx --import ./tests/helpers/live.mjs --test tests/*.test.ts",
-    "e2e:payments": "bash scripts/e2e/payments.sh"
+    "e2e:payments": "bash scripts/e2e/payments.sh",
+    "e2e:setup": "bash scripts/e2e/setup.sh"
   },
   "dependencies": {
     "@agentvault/playwright": "https://app.agentvault.io/sdk/agentvault-playwright.tgz",

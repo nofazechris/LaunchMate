@@ -8,6 +8,7 @@ Online stores for sellers in Nigeria, with the technical work done for them. A s
 Early access.
 
 - Landing page, sign-up and sign-in, guided onboarding that saves the business
+- A setup wizard every seller completes first (add products, choose a store address, open the store, add a payout wallet); the rest of the dashboard unlocks when it's done
 - Products with photos, naira prices and stock (every stock change is recorded)
 - A public store at `/s/<store-name>`: product pages, cart and orders
 - Three store templates and six colours, with headline, notice, WhatsApp and Instagram, a live preview, and a check that lists what would make a shared link look unfinished
@@ -53,7 +54,7 @@ npm run test:offline   # the same, with network access blocked to prove it
 npm run test:live      # adds checks against Celo mainnet and Agent Vault (read-only, needs .env.local)
 ```
 
-End-to-end checks of the product, storefront and payment APIs are in `scripts/e2e/` (`npm run e2e:payments` for payments; it sends no money). They need the dev server and a database, and create test accounts that `npm run e2e:cleanup` removes.
+End-to-end checks of the product, storefront and payment APIs are in `scripts/e2e/` (`npm run e2e:payments` for payments, `npm run e2e:setup` for the setup steps; neither sends money). They need the dev server and a database, and create test accounts that `npm run e2e:cleanup` removes.
 
 ## Stack
 Next.js 16 (App Router, TypeScript) · Neon PostgreSQL · Drizzle ORM · Better Auth · Zod · viem · a provider-agnostic AI interface (`lib/ai`; set `AI_PROVIDER`, `AI_MODEL`, `AI_BASE_URL`, `AI_API_KEY`)

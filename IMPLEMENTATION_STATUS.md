@@ -6,6 +6,7 @@ Statuses: Designed · Implemented · Configured · Tested · Production verified
 |---|---|---|---|
 | Landing page (/) | Real: story sections, scroll-driven 3D, FAQ; features labelled Available / In progress | Browser, every section | – |
 | Onboarding (guided flow, not AI) | Real: one question at a time, live plan and 3D plot, review step, progress saved on the device, then saved to Neon | Browser end to end (steps, skip, refresh-restore, create, redirect) | AI key for free-text understanding |
+| Setup wizard | Real: four steps in order, pages locked until done, store address can be chosen | `npm run e2e:setup` (30 checks) and browser on phone and desktop | – |
 | Overview | Real: business summary, "needs your attention" computed from real products (out of stock, low stock, no price, no photo, no address choice), plain-language next steps | Browser and 20+ route checks | Alerts are shown on page load; email/WhatsApp alerts are not built |
 | Domain (seller page) | Real: shows the reserved free address, saves the domain the seller wants (cleaned and validated). Automatic domain purchase and setup are NOT built | Route checks, validator unit tests | Registrar integration |
 | Phone layout | Real: sidebar becomes a bottom tab bar under 820px; checked at 375px | Browser | – |

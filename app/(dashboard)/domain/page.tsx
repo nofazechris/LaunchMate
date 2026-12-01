@@ -1,10 +1,12 @@
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { agentMemory } from "@/db/schema";
+import AddressForm from "@/components/AddressForm";
 import DomainForm from "@/components/DomainForm";
 import { css } from "@/lib/css";
 import { requireSession } from "@/lib/session";
 import { getBusinessForUser } from "@/server/business";
+import { requireSetup } from "@/server/setup";
 
 export const metadata = { title: "Domain · Launchmate" };
 
@@ -13,6 +15,7 @@ const card = "background:#FFFFFF;border:1px solid #E8ECE8;border-radius:16px;pad
 export default async function Page() {
   const { user } = await requireSession();
   const business = (await getBusinessForUser(user.id))!;
+  await requireSetup(business);
   const [mem] = await db.select({ value: agentMemory.value }).from(agentMemory)
     .where(and(eq(agentMemory.businessId, business.id), eq(agentMemory.key, "preferred_domain"))).limit(1);
   const saved = (mem?.value as { domain?: string } | undefined)?.domain ?? null;
@@ -31,7 +34,8 @@ export default async function Page() {
           <span style={css("font-size:15px;font-weight:600")}>Free Launchmate link</span>
           <span style={css("font-size:12px;padding:3px 9px;border-radius:999px;background:#FBF3E6;color:#8A5E1C;font-weight:500")}>{open ? "Open" : "Not open yet"}</span>
         </div>
-        <a href={path} style={css("font-family:var(--font-mono);font-size:16px;color:#202723;word-break:break-all")}>{path}</a>
+        <a href={path} target="_blank" style={css("font-family:var(--font-mono);font-size:16px;color:#202723;word-break:break-all")}>{path} ↗</a>
+        <AddressForm current={business.slug} open={open} />
         <span style={css("font-size:13px;color:#5E6862;line-height:1.5")}>{open ? "This is yours at no cost. Customers can visit it now." : "This is yours at no cost. Only you can see it until you open your store."}</span>
       </div>
 
